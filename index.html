@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>ПНС</title>
+    <style>
+        /* СБРОС И БАЗОВЫЕ ПЕРЕМЕННЫЕ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #0b1a2e;
+            --bg-card: #11233b;
+            --accent-blue: #1e4b8f;
+            --accent-light: #2a6bbf;
+            --border-soft: #2c405a;
+            --text-light: #e6f0ff;
+            --text-muted: #a0bcdd;
+            --error-red: #ff6b7c;
+            --warning-yellow: #f9c74f;
+            --shadow-heavy: 0 20px 30px -10px rgba(0, 0, 0, 0.7);
+        }
+
+        /* ГЛОБАЛЬНЫЕ АНИМАЦИИ */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glowPulse {
+            0% {
+                box-shadow: 0 0 5px rgba(42, 107, 191, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 25px rgba(66, 153, 225, 0.9), 0 0 40px rgba(30, 75, 143, 0.5);
+            }
+            100% {
+                box-shadow: 0 0 5px rgba(42, 107, 191, 0.5);
+            }
+        }
+
+        @keyframes borderBreathing {
+            0% {
+                border-color: #2f5690;
+            }
+            50% {
+                border-color: #4791ff;
+            }
+            100% {
+                border-color: #2f5690;
+            }
+        }
+
+        @keyframes softBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes rotateGently {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 20%, #1a3652, #0a1424);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            color: var(--text-light);
+        }
+
+        /* главный карточный контейнер */
+        .pns-card {
+            max-width: 980px;
+            width: 100%;
+            background-color: var(--bg-card);
+            backdrop-filter: blur(2px);
+            border-radius: 48px 48px 32px 32px;
+            border: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-heavy), inset 0 1px 2px rgba(255,255,255,0.05);
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            animation: fadeInUp 0.9s ease-out;
+        }
+
+        .pns-card:hover {
+            box-shadow: 0 30px 40px -10px rgba(0, 80, 160, 0.6), var(--shadow-heavy);
+            border-color: #3d6cb0;
+        }
+
+        /* шапка с логотипом */
+        .pns-header {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, #0f2d4f 100%);
+            padding: 32px 36px 24px 36px;
+            border-bottom: 3px solid #3777c2;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pns-header::before {
+            content: "";
+            position: absolute;
+            top: -30%;
+            left: -10%;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: rotateGently 25s linear infinite;
+        }
+
+        .pns-header::after {
+            content: "";
+            position: absolute;
+            bottom: -30%;
+            right: -5%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(100,180,255,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: rotateGently 30s linear infinite reverse;
+        }
+
+        .pns-title {
+            font-size: clamp(2.2rem, 8vw, 4rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            text-transform: uppercase;
+            text-shadow: 0 4px 10px rgba(0,30,70,0.8);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+            animation: slideInRight 0.7s ease-out;
+        }
+
+        .pns-title span {
+            background: rgba(255,255,255,0.12);
+            padding: 8px 22px;
+            border-radius: 100px;
+            font-size: 1.2rem;
+            font-weight: 400;
+            border: 1px solid #6da5ff;
+            color: #d4e6ff;
+            transition: all 0.3s ease;
+        }
+
+        .pns-title span:hover {
+            background: rgba(255,255,255,0.25);
+            transform: scale(1.02);
+            border-color: #a6cbff;
+        }
+
+        .pns-subhead {
+            font-size: 1.2rem;
+            margin-top: 18px;
+            color: #c7dbff;
+            font-weight: 400;
+            max-width: 70%;
+            border-left: 5px solid white;
+            padding-left: 20px;
+            background: linear-gradient(to right, rgba(255,255,255,0.1), transparent);
+            position: relative;
+            z-index: 2;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        /* основное содержание */
+        .pns-content {
+            padding: 36px 36px 24px 36px;
+        }
+
+        /* интро / капсула приветствия */
+        .greeting-box {
+            background: #0b2642;
+            border-radius: 30px;
+            padding: 28px 30px;
+            margin-bottom: 40px;
+            border: 1px solid #2f5690;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out 0.1s both;
+        }
+
+        .greeting-box:hover {
+            border-color: #4791ff;
+            transform: translateY(-3px);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5), 0 10px 20px -10px #1e4b8f;
+        }
+
+        .greeting-box h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+
+        .greeting-box h2::before {
+            content: "⚠️";
+            font-size: 2rem;
+            filter: drop-shadow(0 2px 2px black);
+            animation: softBlink 2s infinite;
+        }
+
+        .greeting-text {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .attention-block {
+            background: #1f3f64;
+            padding: 18px 22px;
+            border-radius: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            border-left: 8px solid var(--warning-yellow);
+            transition: all 0.3s ease;
+            animation: glowPulse 3s infinite;
+        }
+
+        .attention-block:hover {
+            background: #254b77;
+            border-left-color: #ffdb8e;
+        }
+
+        .attention-block p {
+            font-weight: 500;
+            color: #ffecbb;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .attention-block .badge {
+            background: #ffd966;
+            color: #0b1f34;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .attention-block .badge:hover {
+            background: #ffe084;
+            transform: scale(1.05) rotate(1deg);
+            box-shadow: 0 0 15px #ffd966;
+        }
+
+        /* сетка правил */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin: 40px 0 36px;
+        }
+
+        .rule-item {
+            background: #102c44;
+            border-radius: 32px;
+            padding: 24px;
+            border: 1px solid #2b5482;
+            box-shadow: 0 8px 0 #0b1d30;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: fadeInUp 0.7s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .rule-item:nth-child(1) { animation-delay: 0.1s; }
+        .rule-item:nth-child(2) { animation-delay: 0.2s; }
+        .rule-item:nth-child(3) { animation-delay: 0.3s; }
+        .rule-item:nth-child(4) { animation-delay: 0.4s; }
+
+        .rule-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: #4791ff;
+            box-shadow: 0 15px 20px -8px #1e4b8f, 0 8px 0 #0b1d30;
+        }
+
+        .rule-number {
+            background: var(--accent-blue);
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            border: 1px solid #92c0ff;
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .rule-item:hover .rule-number {
+            background: #2a6bbf;
+            transform: scale(1.05);
+        }
+
+        .rule-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #fff;
+            transition: color 0.2s;
+        }
+
+        .rule-item:hover .rule-title {
+            color: #a6cbff;
+        }
+
+        .rule-desc {
+            color: #c1d9ff;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            font-size: 1rem;
+        }
+
+        .rule-example {
+            background: #0a1e32;
+            padding: 14px 16px;
+            border-radius: 18px;
+            border-left: 5px solid var(--error-red);
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.95rem;
+            color: #ffbaba;
+            word-break: break-word;
+            transition: all 0.2s;
+        }
+
+        .rule-example.good {
+            border-left-color: #5fdd9d;
+            color: #c3ffdb;
+        }
+
+        .rule-example:hover {
+            background: #123456;
+            transform: translateX(5px);
+        }
+
+        /* блок начала диалога */
+        .dialog-start {
+            background: #0c2037;
+            border-radius: 36px;
+            padding: 30px;
+            margin: 30px 0 20px;
+            border: 2px dashed #3f6eb0;
+            animation: borderBreathing 4s infinite;
+            transition: all 0.3s ease;
+        }
+
+        .dialog-start:hover {
+            background: #0f2842;
+            border-style: solid;
+            border-color: #6da5ff;
+        }
+
+        .dialog-start h3 {
+            font-size: 1.9rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideInRight 0.7s;
+        }
+
+        .dialog-start h3::after {
+            content: "🗣️";
+            font-size: 2.2rem;
+            display: inline-block;
+            animation: rotateGently 5s infinite linear;
+        }
+
+        .dialog-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            transition: all 0.2s;
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .dialog-step:nth-child(2) { animation-delay: 0.1s; }
+        .dialog-step:nth-child(3) { animation-delay: 0.2s; }
+        .dialog-step:nth-child(4) { animation-delay: 0.3s; }
+        .dialog-step:nth-child(5) { animation-delay: 0.4s; }
+
+        .dialog-step:hover {
+            transform: translateX(8px);
+        }
+
+        .step-icon {
+            background: #1f4b81;
+            width: 50px;
+            height: 50px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: white;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            animation: glowPulse 3s infinite;
+        }
+
+        .dialog-step:hover .step-icon {
+            transform: rotate(360deg);
+            background: #2a6bbf;
+        }
+
+        .step-text {
+            flex: 1;
+            background: #173a5e;
+            padding: 18px 24px;
+            border-radius: 28px;
+            font-size: 1.15rem;
+            border: 1px solid #386fa6;
+            transition: all 0.2s;
+        }
+
+        .dialog-step:hover .step-text {
+            background: #1e4b77;
+            border-color: #6da5ff;
+        }
+
+        .step-text strong {
+            color: #ffdb8e;
+        }
+
+        /* футер */
+        .pns-footer {
+            background: #071b2f;
+            padding: 24px 36px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            border-top: 2px solid var(--accent-blue);
+            font-size: 1.1rem;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .footer-copy {
+            color: #8db0d6;
+            transition: color 0.2s;
+        }
+
+        .footer-copy:hover {
+            color: #b9d4ff;
+        }
+
+        .tg-link {
+            background: #1e4b8f;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #73adff;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: glowPulse 3s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tg-link::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+            opacity: 0;
+        }
+
+        .tg-link:hover {
+            background: #286ac0;
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 10px 25px -5px #3980e0;
+        }
+
+        .tg-link:hover::before {
+            opacity: 1;
+            animation: rotateGently 2s linear infinite;
+        }
+
+        .tg-link span {
+            font-size: 1.2rem;
+            transition: transform 0.2s;
+        }
+
+        .tg-link:hover span {
+            transform: translateX(5px);
+        }
+
+        /* адаптив */
+        @media (max-width: 650px) {
+            .pns-header {
+                padding: 24px 20px;
+            }
+
+            .pns-subhead {
+                max-width: 100%;
+                font-size: 1rem;
+            }
+
+            .pns-content {
+                padding: 24px 20px;
+            }
+
+            .greeting-box {
+                padding: 22px 18px;
+            }
+
+            .greeting-box h2 {
+                font-size: 1.5rem;
+            }
+
+            .rules-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .rule-item {
+                padding: 20px;
+            }
+
+            .dialog-start h3 {
+                font-size: 1.6rem;
+            }
+
+            .step-text {
+                font-size: 1rem;
+                padding: 16px;
+            }
+
+            .step-icon {
+                width: 42px;
+                height: 42px;
+                font-size: 1.5rem;
+            }
+
+            .pns-footer {
+                padding: 20px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .attention-block {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .attention-block .badge {
+                align-self: flex-start;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .pns-title {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+
+        .highlight {
+            color: #ffd966;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .highlight:hover {
+            color: #ffe69e;
+            text-shadow: 0 0 8px #ffd966;
+        }
+
+        hr {
+            border: 1px solid #20486d;
+            margin: 30px 0 10px;
+            transition: border-color 0.3s;
+        }
+
+        hr:hover {
+            border-color: #4791ff;
+        }
+
+        /* дополнительные анимации для плавности */
+        div, section, p, h1, h2, h3, a {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="pns-card">
+        <!-- шапка -->
+        <div class="pns-header">
+            <div class="pns-title">
+                ПНС
+                <span>правильность написания сообщений</span>
+            </div>
+            <div class="pns-subhead">
+                Отдел контроля качества коммуникаций v.2.0
+            </div>
+        </div>
+
+        <!-- основной контент -->
+        <div class="pns-content">
+            <!-- первая секция: строгое приветствие -->
+            <div class="greeting-box">
+                <h2>Вход в диалог запрещён без ознакомления</h2>
+                <div class="greeting-text">
+                    Нарушение правил = блокировка / игнор. Ты здесь, потому что хочешь общаться? 
+                    Докажи, что уважаешь собеседника.
+                </div>
+                <div class="attention-block">
+                    <p>📌 Первое сообщение определяет всё. Оно должно быть грамотным, по делу и вежливым.</p>
+                    <div class="badge">Без «Привет, как дела?»</div>
+                </div>
+            </div>
+
+            <!-- правила (сетка из 4х) -->
+            <div class="rules-grid">
+                <!-- правило 1 -->
+                <div class="rule-item">
+                    <div class="rule-number">Правило №1</div>
+                    <div class="rule-title">Приветствие обязательно</div>
+                    <div class="rule-desc">Здороваться нужно, но не «дратути», а адекватно: «Добрый день», «Здравствуйте».</div>
+                    <div class="rule-example">❌ йоу, бро, че как?</div>
+                    <div class="rule-example good" style="margin-top:10px;">✅ Здравствуйте! Подскажите, пожалуйста...</div>
+                </div>
+
+                <!-- правило 2 -->
+                <div class="rule-item">
+                    <div class="rule-number">Правило №2</div>
+                    <div class="rule-title">Пунктуация и грамматика</div>
+                    <div class="rule-desc">Точки, запятые и заглавные буквы — обязательно. Нет — «привет как ты что делаешь».</div>
+                    <div class="rule-example">❌ свобонден севодня вечиром?</div>
+                    <div class="rule-example good" style="margin-top:10px;">✅ Добрый вечер. Вы будете свободны сегодня?</div>
+                </div>
+
+                <!-- правило 3 -->
+                <div class="rule-item">
+                    <div class="rule-number">Правило №3</div>
+                    <div class="rule-title">Никакой воды</div>
+                    <div class="rule-desc">Первое сообщение сразу содержит суть: имя, вопрос или предложение.</div>
+                    <div class="rule-example">❌ Привет, как твои дела? чем занимаешься? (10 сообщений пустоты)</div>
+                    <div class="rule-example good" style="margin-top:10px;">✅ Здравствуйте, меня зовут Антон. Хочу обсудить сотрудничество.</div>
+                </div>
+
+                <!-- правило 4 -->
+                <div class="rule-item">
+                    <div class="rule-number">Правило №4</div>
+                    <div class="rule-title">Уважение к времени</div>
+                    <div class="rule-desc">Не пиши «Есть вопрос» и жди ответа. Пиши вопрос сразу.</div>
+                    <div class="rule-example">❌ Можно спросить?</div>
+                    <div class="rule-example good" style="margin-top:10px;">✅ Подскажите, пожалуйста, ещё актуально?</div>
+                </div>
+            </div>
+
+            <!-- блок: КАК НАЧИНАТЬ ДИАЛОГ (инструкция) -->
+            <div class="dialog-start">
+                <h3>Алгоритм идеального первого сообщения</h3>
+                <div class="dialog-step">
+                    <div class="step-icon">1</div>
+                    <div class="step-text"><strong>Приветствие</strong> — Добрый день / Здравствуйте</div>
+                </div>
+                <div class="dialog-step">
+                    <div class="step-icon">2</div>
+                    <div class="step-text"><strong>Представься</strong> — Меня зовут (имя), я (тема/откуда)</div>
+                </div>
+                <div class="dialog-step">
+                    <div class="step-icon">3</div>
+                    <div class="step-text"><strong>Суть</strong> — пишу по поводу ... / хотел уточнить ...</div>
+                </div>
+                <div class="dialog-step">
+                    <div class="step-icon">4</div>
+                    <div class="step-text"><strong>Вежливый финиш</strong> — Спасибо! / Благодарю за ответ.</div>
+                </div>
+                <div style="background:#123456; border-radius:30px; padding:16px 22px; margin-top:20px; transition: all 0.3s;">
+                    <span class="highlight">🔥 Идеальный шаблон:</span> «Здравствуйте! Меня зовут Елена. Хочу узнать, свободна ли ещё вакансия. Буду благодарна за ответ.»
+                </div>
+            </div>
+
+            <!-- короткий свод правил "непривет" -->
+            <hr>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; margin: 15px 0 10px;">
+                <div style="background:#163a53; border-radius:20px; padding:15px 25px; transition: all 0.3s;">
+                    <span style="color:#ffb570;">🚫 ЗАПРЕЩЕНО:</span> голосовые без спроса, обращения «женщина», «мужчина», «брат», «слушай»
+                </div>
+                <div style="background:#163a53; border-radius:20px; padding:15px 25px; transition: all 0.3s;">
+                    <span style="color:#9bff9b;">☑️ РЕКОМЕНДОВАНО:</span> обращение на «Вы», чёткий запрос, смайлы только уместные 🙂
+                </div>
+            </div>
+        </div>
+
+        <!-- футер с tg -->
+        <div class="pns-footer">
+            <div class="footer-copy">
+                © ПНС - 2026 | Все правила только для ознакомления 
+            </div>
+            <a href="https://t.me/rekruter190" target="_blank" class="tg-link">
+                ✈️ @rekruter190 - создатель
+                <span>⎘</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
